@@ -30,8 +30,8 @@ TGCLISender/
 - All user-facing output in English
 - No code comments (per project convention)
 - Use `System.Text.Json` for config serialization (camelCase naming policy)
-- Session stored in `config.json` as base64 string
-- Use WTelegramClient v4 constructor: `Client(Func<string,string>, byte[], Action<byte[]>)`
+- Session stored in `WTelegram.session` file
+- Use WTelegramClient v4 constructor: `Client(Func<string,string>)`
 
 ## Dependencies
 

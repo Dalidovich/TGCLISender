@@ -24,7 +24,7 @@ On first run, `config.json` is auto-created next to the executable:
 {
   "apiId": 0,
   "apiHash": "",
-  "sessionString": "",
+  "phoneNumber": "",
   "signature": "Sent via Telegram CLI Sender",
   "signatureEnabled": true,
   "allowMultipleFiles": true,
@@ -37,9 +37,9 @@ On first run, `config.json` is auto-created next to the executable:
 | -------------------- | ------ | -------------------------------------------------------- |
 | `apiId`              | int    | API ID from [my.telegram.org](https://my.telegram.org)   |
 | `apiHash`            | string | API Hash from [my.telegram.org](https://my.telegram.org) |
-| `sessionString`      | string | Serialized session (filled after `--register`)           |
 | `signature`          | string | Text appended to messages when signature is enabled      |
 | `signatureEnabled`   | bool   | Add signature by default                                 |
+| `phoneNumber`        | string | Phone number for authorization                          |
 | `allowMultipleFiles` | bool   | Allow sending multiple files at once                     |
 | `whitelist`          | array  | Recipient whitelist (empty = all sending denied)         |
 | `loggingEnabled`     | bool   | Write logs to `log.txt`                                  |
@@ -113,8 +113,7 @@ app.exe --help
 | ----------------- | ----------------------------------- |
 | `--help`, `-h`    | Show help                           |
 | `--status`        | Show config status                  |
-| `--register`      | Authorize (requires `--phone`)      |
-| `--phone +7...`   | Phone number for authorization      |
+| `--register`      | Authorize (phone from config/secrets)|
 | `--to @user/id`   | Recipient (`@username` or `chatId`) |
 | `--message`, `-m` | Message text                        |
 | `--file`, `-f`    | File to send (can be repeated)      |
@@ -143,6 +142,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ## Dependencies
 
 - [WTelegramClient](https://www.nuget.org/packages/WTelegramClient/) — MTProto client
+- `Microsoft.Extensions.Configuration.UserSecrets` — optional override for apiId/apiHash/phoneNumber
 - `System.Text.Json` — built-in, for JSON config
 
 ## License
