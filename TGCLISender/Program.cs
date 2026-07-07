@@ -9,7 +9,7 @@ class Program
         Console.OutputEncoding = System.Text.Encoding.UTF8;
 
         var config = Config.Load();
-
+#if DEBUG
         try
         {
             var secretsConfig = new ConfigurationBuilder()
@@ -26,7 +26,7 @@ class Program
                 config.PhoneNumber = secretsPhone;
         }
         catch { }
-
+#endif
         if (!File.Exists(Config.ConfigPath))
         {
             Console.WriteLine("Created config.json. Fill in apiId and apiHash");
@@ -84,7 +84,7 @@ class Program
         var telegram = new TelegramService(config, logger);
         try
         {
-            telegram.Connect(freshSession: true);
+            await telegram.Connect(freshSession: true);
             logger.Info("Starting login flow...");
             Console.WriteLine("Starting login flow...");
 
