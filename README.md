@@ -1,0 +1,150 @@
+# Telegram CLI Sender
+
+A console application for sending messages and files via Telegram using MTProto API. Built with .NET 9 and WTelegramClient.
+
+Publish as a **Single File Self-Contained** executable (`app.exe`). Configuration and session are stored in `config.json` next to the executable.
+
+## Features
+
+- Send text messages to Telegram users, groups, and channels
+- Send single or multiple files (media groups)
+- Photo auto-detection (sends images as photos, other files as documents)
+- Saved Messages support (`--to me`)
+- Signature appended to messages/captions
+- Whitelist recipient control
+- Interactive authorization with 2FA support
+- Session persistence across restarts
+- Logging to `log.txt`
+
+## Configuration
+
+On first run, `config.json` is auto-created next to the executable:
+
+```json
+{
+  "apiId": 0,
+  "apiHash": "",
+  "sessionString": "",
+  "signature": "Sent via Telegram CLI Sender",
+  "signatureEnabled": true,
+  "allowMultipleFiles": true,
+  "whitelist": [],
+  "loggingEnabled": false
+}
+```
+
+| Field                | Type   | Description                                              |
+| -------------------- | ------ | -------------------------------------------------------- |
+| `apiId`              | int    | API ID from [my.telegram.org](https://my.telegram.org)   |
+| `apiHash`            | string | API Hash from [my.telegram.org](https://my.telegram.org) |
+| `sessionString`      | string | Serialized session (filled after `--register`)           |
+| `signature`          | string | Text appended to messages when signature is enabled      |
+| `signatureEnabled`   | bool   | Add signature by default                                 |
+| `allowMultipleFiles` | bool   | Allow sending multiple files at once                     |
+| `whitelist`          | array  | Recipient whitelist (empty = all sending denied)         |
+| `loggingEnabled`     | bool   | Write logs to `log.txt`                                  |
+
+### Whitelist entry format
+
+```json
+{ "type": "username", "value": "@ivanov" }
+{ "type": "chatId", "value": "123456789" }
+```
+
+- `type`: `"username"` or `"chatId"`
+- `value`: string. Usernames are normalized (case-insensitive, `@` stripped).
+
+## Usage
+
+### Authorization
+
+```bash
+app.exe --register
+```
+
+Follow the prompts to enter the verification code and 2FA password (if enabled).
+
+### Send a text message
+
+```bash
+app.exe --to @ivanov --message "Hello, world!"
+```
+
+### Send a file
+
+```bash
+app.exe --to @ivanov --file report.pdf --caption "Monthly report"
+```
+
+### Send multiple files (media group)
+
+```bash
+app.exe --to @petrov --file photo1.jpg --file photo2.jpg --caption "Vacation photos"
+```
+
+### Send without signature
+
+```bash
+app.exe --to @ivanov --message "Secret message" --no-signature
+```
+
+### Send to Saved Messages
+
+```bash
+app.exe --to me --message "Reminder"
+app.exe --to me --file backup.zip
+```
+
+### Check status
+
+```bash
+app.exe --status
+```
+
+### Get help
+
+```bash
+app.exe --help
+```
+
+## Command-line flags
+
+| Flag              | Description                         |
+| ----------------- | ----------------------------------- |
+| `--help`, `-h`    | Show help                           |
+| `--status`        | Show config status                  |
+| `--register`      | Authorize (requires `--phone`)      |
+| `--phone +7...`   | Phone number for authorization      |
+| `--to @user/id`   | Recipient (`@username` or `chatId`) |
+| `--message`, `-m` | Message text                        |
+| `--file`, `-f`    | File to send (can be repeated)      |
+| `--caption`, `-c` | File caption                        |
+| `--no-signature`  | Disable signature for this send     |
+
+## Exit codes
+
+| Code | Meaning                                         |
+| ---- | ----------------------------------------------- |
+| 0    | Success                                         |
+| 1    | Validation error (arguments, config, whitelist) |
+| 2    | Authorization/session error                     |
+| 3    | Send error (network, Telegram API)              |
+| 4    | File system error                               |
+
+## Build
+
+```bash
+dotnet build
+
+# Single-file self-contained publish
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+```
+
+## Dependencies
+
+- [WTelegramClient](https://www.nuget.org/packages/WTelegramClient/) — MTProto client
+- `System.Text.Json` — built-in, for JSON config
+
+## License
+
+MIT

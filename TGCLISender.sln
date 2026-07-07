@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36203.30 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TGCLISender", "TGCLISender\TGCLISender.csproj", "{12F818A7-5523-4D24-AA1F-69747D501EBA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{12F818A7-5523-4D24-AA1F-69747D501EBA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12F818A7-5523-4D24-AA1F-69747D501EBA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12F818A7-5523-4D24-AA1F-69747D501EBA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12F818A7-5523-4D24-AA1F-69747D501EBA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {4ECD9B6D-1227-4A84-91CD-05C6C477BC28}
+	EndGlobalSection
+EndGlobal

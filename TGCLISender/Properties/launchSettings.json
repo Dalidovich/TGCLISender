@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "TGCLISender": {
+      "commandName": "Project",
+      "commandLineArgs": ""
+    }
+  }
+}
