@@ -11,16 +11,38 @@ public class WhitelistService
 
     public int Count => _whitelist.Count;
 
+    public List<WhitelistEntry> GetEntries() => _whitelist;
+
     public bool IsAllowed(string recipient)
     {
-        if (recipient.Equals("me", StringComparison.OrdinalIgnoreCase) ||
-            recipient.Equals("@me", StringComparison.OrdinalIgnoreCase))
+        if (IsSelf(recipient))
             return true;
 
         if (_whitelist.Count == 0)
             return false;
 
         return _whitelist.Any(entry => Matches(entry, recipient));
+    }
+
+    public (bool Allowed, string? Error) CheckAllowed(string recipient)
+    {
+        if (IsSelf(recipient))
+            return (true, null);
+
+        if (_whitelist.Count == 0)
+            return (false, "Error: whitelist is empty. Add recipients in config.json");
+
+        var allowed = _whitelist.Any(entry => Matches(entry, recipient));
+        if (!allowed)
+            return (false, $"Error: recipient {recipient} is not in the whitelist");
+
+        return (true, null);
+    }
+
+    private static bool IsSelf(string recipient)
+    {
+        return recipient.Equals("me", StringComparison.OrdinalIgnoreCase) ||
+               recipient.Equals("@me", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool Matches(WhitelistEntry entry, string recipient)

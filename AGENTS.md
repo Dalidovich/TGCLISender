@@ -51,4 +51,4 @@ dotnet user-secrets set "phoneNumber" "+79991234567"
 ## Verification
 
 Run `dotnet build` to verify compilation (0 errors, 0 warnings).
-Test with `--help` and `--status` flags (no Telegram connection needed).
+Test with `--help`, `--status`, and `--whitelist` flags (no Telegram connection needed).

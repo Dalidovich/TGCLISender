@@ -58,6 +58,12 @@ class Program
             return await Register(config, logger, config.PhoneNumber);
         }
 
+        if (HasFlag(args, "--whitelist"))
+        {
+            ShowWhitelist(config);
+            return 0;
+        }
+
         return await SendMode(config, logger, args);
     }
 
@@ -142,12 +148,10 @@ class Program
         }
 
         var whitelistService = new WhitelistService(config.Whitelist);
-        if (!whitelistService.IsAllowed(to))
+        var (allowed, error) = whitelistService.CheckAllowed(to);
+        if (!allowed)
         {
-            if (whitelistService.Count == 0)
-                Console.Error.WriteLine("Error: whitelist is empty. Add recipients in config.json");
-            else
-                Console.Error.WriteLine($"Error: recipient {to} is not in the whitelist");
+            Console.Error.WriteLine(error);
             return 1;
         }
 
@@ -233,6 +237,7 @@ class Program
         Console.WriteLine("Usage:");
         Console.WriteLine("  app.exe --help                         Show help");
         Console.WriteLine("  app.exe --status                       Show config status");
+        Console.WriteLine("  app.exe --whitelist                    Show whitelist entries");
         Console.WriteLine("  app.exe --register                     Authorization (phone from config/secrets)");
         Console.WriteLine("  app.exe --to @user --message \"text\"    Send message");
         Console.WriteLine("  app.exe --to @user --file path         Send file");
@@ -240,6 +245,7 @@ class Program
         Console.WriteLine("Options:");
         Console.WriteLine("  --help, -h            Show help");
         Console.WriteLine("  --status              Config status");
+        Console.WriteLine("  --whitelist           Show whitelist entries");
         Console.WriteLine("  --register            Authorize (phone from config.json or User Secrets)");
         Console.WriteLine("  --to @user/id         Recipient (@username or chatId)");
         Console.WriteLine("  --message, -m text    Message text");
@@ -266,6 +272,22 @@ class Program
         Console.WriteLine($"  apiId: {(config.ApiId == 0 ? "not set" : "set")}");
         Console.WriteLine($"  apiHash: {(string.IsNullOrEmpty(config.ApiHash) ? "not set" : "set")}");
         Console.WriteLine($"  Phone: {(string.IsNullOrEmpty(config.PhoneNumber) ? "not set" : "set")}");
+    }
+
+    static void ShowWhitelist(Config config)
+    {
+        var whitelistService = new WhitelistService(config.Whitelist);
+        var entries = whitelistService.GetEntries();
+        if (entries.Count == 0)
+        {
+            Console.WriteLine("Whitelist is empty");
+            return;
+        }
+        Console.WriteLine("Whitelist entries:");
+        foreach (var entry in entries)
+        {
+            Console.WriteLine($"  [{entry.Type}] {entry.Value}");
+        }
     }
 
     static bool HasFlag(string[] args, params string[] flags)

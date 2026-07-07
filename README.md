@@ -101,6 +101,12 @@ app.exe --to me --file backup.zip
 app.exe --status
 ```
 
+### View whitelist
+
+```bash
+app.exe --whitelist
+```
+
 ### Get help
 
 ```bash
@@ -113,6 +119,7 @@ app.exe --help
 | ----------------- | ----------------------------------- |
 | `--help`, `-h`    | Show help                           |
 | `--status`        | Show config status                  |
+| `--whitelist`     | Show whitelist entries              |
 | `--register`      | Authorize (phone from config/secrets)|
 | `--to @user/id`   | Recipient (`@username` or `chatId`) |
 | `--message`, `-m` | Message text                        |
