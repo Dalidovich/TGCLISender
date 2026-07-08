@@ -199,6 +199,10 @@ class Program
                 if (config.SignatureEnabled && !noSignature)
                     finalCaption = $"{finalCaption}\n\n{config.Signature}";
             }
+            else if (config.SignatureEnabled && !noSignature && files.Count > 0)
+            {
+                finalCaption = config.Signature;
+            }
 
             if (!string.IsNullOrEmpty(finalMessage))
             {
