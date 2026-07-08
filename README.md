@@ -153,6 +153,10 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 - `Microsoft.Extensions.Configuration.UserSecrets` — optional override for apiId/apiHash/phoneNumber
 - `System.Text.Json` — built-in, for JSON config
 
+## opencode skill
+
+`docs/tg-sender-skill.md` contains the opencode AI assistant skill definition for using this tool via natural language. It includes trigger patterns, recipient resolution workflow, command examples, and PowerShell quoting rules.
+
 ## License
 
 MIT
