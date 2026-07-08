@@ -47,12 +47,13 @@ On first run, `config.json` is auto-created next to the executable:
 ### Whitelist entry format
 
 ```json
-{ "type": "username", "value": "@ivanov" }
+{ "type": "username", "value": "@ivanov", "friendlyName": "Ivan Ivanov" }
 { "type": "chatId", "value": "123456789" }
 ```
 
 - `type`: `"username"` or `"chatId"`
 - `value`: string. Usernames are normalized (case-insensitive, `@` stripped).
+- `friendlyName` (optional): display label shown in `--whitelist` output.
 
 ## Usage
 

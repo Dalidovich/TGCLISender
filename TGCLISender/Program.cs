@@ -286,7 +286,8 @@ class Program
         Console.WriteLine("Whitelist entries:");
         foreach (var entry in entries)
         {
-            Console.WriteLine($"  [{entry.Type}] {entry.Value}");
+            var name = string.IsNullOrEmpty(entry.FriendlyName) ? "" : $" ({entry.FriendlyName})";
+            Console.WriteLine($"  [{entry.Type}] {entry.Value}{name}");
         }
     }
 

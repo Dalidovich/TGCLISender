@@ -6,6 +6,7 @@ public class WhitelistEntry
 {
     public string Type { get; set; } = "";
     public string Value { get; set; } = "";
+    public string FriendlyName { get; set; } = "";
 }
 
 public class Config
