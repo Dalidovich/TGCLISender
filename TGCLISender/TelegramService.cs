@@ -136,7 +136,7 @@ public class TelegramService : IAsyncDisposable
         }
     }
 
-    public async Task<bool> SendFiles(InputPeer peer, List<string> filePaths, string? caption)
+    public async Task<bool> SendFiles(InputPeer peer, List<string> filePaths, string? caption, bool forceRaw = false)
     {
         if (_client == null)
             throw new InvalidOperationException("Client not created. Call Connect first.");
@@ -145,11 +145,11 @@ public class TelegramService : IAsyncDisposable
         {
             if (filePaths.Count == 1)
             {
-                await SendSingleFile(peer, filePaths[0], caption ?? "");
+                await SendSingleFile(peer, filePaths[0], caption ?? "", forceRaw);
             }
             else
             {
-                await SendMediaGroup(peer, filePaths, caption ?? "");
+                await SendMediaGroup(peer, filePaths, caption ?? "", forceRaw);
             }
             return true;
         }
@@ -160,38 +160,62 @@ public class TelegramService : IAsyncDisposable
         }
     }
 
-    private async Task SendSingleFile(InputPeer peer, string filePath, string caption)
+    private async Task SendSingleFile(InputPeer peer, string filePath, string caption, bool forceRaw)
     {
         if (_client == null) throw new InvalidOperationException("Client not created");
-        var inputFile = await _client.UploadFileAsync(filePath, null);
-        InputMedia media;
 
-        if (IsImage(filePath))
+        if (forceRaw || !IsImage(filePath))
         {
-            media = new InputMediaUploadedPhoto { file = inputFile };
-        }
-        else
-        {
-            media = new InputMediaUploadedDocument
+            var inputFile = await _client.UploadFileAsync(filePath, null);
+            var media = new InputMediaUploadedDocument
             {
                 file = inputFile,
                 mime_type = GetMimeType(filePath),
                 attributes = [new DocumentAttributeFilename { file_name = Path.GetFileName(filePath) }]
             };
+            await _client.SendMessageAsync(peer, caption, media, 0, null, default, default);
+            return;
         }
 
-        await _client.SendMessageAsync(peer, caption, media, 0, null, default, default);
+        try
+        {
+            var photoFile = await _client.UploadFileAsync(filePath, null);
+            var photoMedia = new InputMediaUploadedPhoto { file = photoFile };
+            await _client.SendMessageAsync(peer, caption, photoMedia, 0, null, default, default);
+        }
+        catch (Exception ex) when (ex.Message.Contains("PHOTO_SAVE_FILE_INVALID"))
+        {
+            _logger?.Warn($"Image too large for photo mode, sending as document: {Path.GetFileName(filePath)}");
+            var docFile = await _client.UploadFileAsync(filePath, null);
+            var docMedia = new InputMediaUploadedDocument
+            {
+                file = docFile,
+                mime_type = GetMimeType(filePath),
+                attributes = [new DocumentAttributeFilename { file_name = Path.GetFileName(filePath) }]
+            };
+            await _client.SendMessageAsync(peer, caption, docMedia, 0, null, default, default);
+        }
     }
 
-    private async Task SendMediaGroup(InputPeer peer, List<string> filePaths, string caption)
+    private async Task SendMediaGroup(InputPeer peer, List<string> filePaths, string caption, bool forceRaw)
     {
         if (_client == null) throw new InvalidOperationException("Client not created");
+
         var mediaList = new List<InputMedia>();
         foreach (var filePath in filePaths)
         {
             var inputFile = await _client.UploadFileAsync(filePath, null);
 
-            if (IsImage(filePath))
+            if (forceRaw && IsImage(filePath))
+            {
+                mediaList.Add(new InputMediaUploadedDocument
+                {
+                    file = inputFile,
+                    mime_type = GetMimeType(filePath),
+                    attributes = [new DocumentAttributeFilename { file_name = Path.GetFileName(filePath) }]
+                });
+            }
+            else if (IsImage(filePath))
             {
                 mediaList.Add(new InputMediaUploadedPhoto { file = inputFile });
             }
@@ -206,7 +230,24 @@ public class TelegramService : IAsyncDisposable
             }
         }
 
-        await _client.SendAlbumAsync(peer, mediaList, caption, 0, null, default, false);
+        if (forceRaw)
+        {
+            await _client.SendAlbumAsync(peer, mediaList, caption, 0, null, default, false);
+            return;
+        }
+
+        try
+        {
+            await _client.SendAlbumAsync(peer, mediaList, caption, 0, null, default, false);
+        }
+        catch (Exception ex) when (ex.Message.Contains("PHOTO_SAVE_FILE_INVALID"))
+        {
+            _logger?.Warn("Album rejected, sending files individually with auto-detection");
+            foreach (var filePath in filePaths)
+            {
+                await SendSingleFile(peer, filePath, caption, false);
+            }
+        }
     }
 
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)

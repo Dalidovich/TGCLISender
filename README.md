@@ -9,6 +9,7 @@ Publish as a **Single File Self-Contained** executable (`app.exe`). Configuratio
 - Send text messages to Telegram users, groups, and channels
 - Send single or multiple files (media groups)
 - Photo auto-detection (sends images as photos, other files as documents)
+- Automatic fallback to document when image exceeds Telegram photo limits
 - Saved Messages support (`--to me`)
 - Signature appended to messages/captions
 - Whitelist recipient control
@@ -39,7 +40,7 @@ On first run, `config.json` is auto-created next to the executable:
 | `apiHash`            | string | API Hash from [my.telegram.org](https://my.telegram.org) |
 | `signature`          | string | Text appended to messages when signature is enabled      |
 | `signatureEnabled`   | bool   | Add signature by default                                 |
-| `phoneNumber`        | string | Phone number for authorization                          |
+| `phoneNumber`        | string | Phone number for authorization                           |
 | `allowMultipleFiles` | bool   | Allow sending multiple files at once                     |
 | `whitelist`          | array  | Recipient whitelist (empty = all sending denied)         |
 | `loggingEnabled`     | bool   | Write logs to `log.txt`                                  |
@@ -89,6 +90,14 @@ app.exe --to @petrov --file photo1.jpg --file photo2.jpg --caption "Vacation pho
 app.exe --to @ivanov --message "Secret message" --no-signature
 ```
 
+### Send image without compression
+
+```bash
+app.exe --to @ivanov --file large_photo.png --raw
+```
+
+If an image exceeds Telegram's photo limits (file too large or dimensions too big), it is automatically sent as a document. The `--raw` flag forces all images to be sent as documents from the start.
+
 ### Send to Saved Messages
 
 ```bash
@@ -116,17 +125,18 @@ app.exe --help
 
 ## Command-line flags
 
-| Flag              | Description                         |
-| ----------------- | ----------------------------------- |
-| `--help`, `-h`    | Show help                           |
-| `--status`        | Show config status                  |
-| `--whitelist`     | Show whitelist entries              |
-| `--register`      | Authorize (phone from config/secrets)|
-| `--to @user/id`   | Recipient (`@username` or `chatId`) |
-| `--message`, `-m` | Message text                        |
-| `--file`, `-f`    | File to send (can be repeated)      |
-| `--caption`, `-c` | File caption                        |
-| `--no-signature`  | Disable signature for this send     |
+| Flag              | Description                               |
+| ----------------- | ----------------------------------------- |
+| `--help`, `-h`    | Show help                                 |
+| `--status`        | Show config status                        |
+| `--whitelist`     | Show whitelist entries                    |
+| `--register`      | Authorize (phone from config/secrets)     |
+| `--to @user/id`   | Recipient (`@username` or `chatId`)       |
+| `--message`, `-m` | Message text                              |
+| `--file`, `-f`    | File to send (can be repeated)            |
+| `--caption`, `-c` | File caption                              |
+| `--no-signature`  | Disable signature for this send           |
+| `--raw`           | Send images as documents (no compression) |
 
 ## Exit codes
 

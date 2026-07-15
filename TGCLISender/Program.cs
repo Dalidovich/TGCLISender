@@ -140,6 +140,7 @@ class Program
         var files = GetAllArgValues(args, "--file", "-f");
         var caption = GetArgValue(args, "--caption", "-c");
         var noSignature = HasFlag(args, "--no-signature");
+        var raw = HasFlag(args, "--raw");
 
         if (string.IsNullOrEmpty(message) && files.Count == 0)
         {
@@ -215,7 +216,7 @@ class Program
             if (files.Count > 0)
             {
                 logger.Info($"Sending files to {to}");
-                await telegram.SendFiles(peer, files, finalCaption ?? "");
+                await telegram.SendFiles(peer, files, finalCaption ?? "", raw);
                 logger.Info($"Files sent to {to}");
                 Console.WriteLine("Files sent");
             }
@@ -256,6 +257,7 @@ class Program
         Console.WriteLine("  --file, -f <path>               File to send (can be specified multiple times)");
         Console.WriteLine("  --caption, -c <text>            File caption");
         Console.WriteLine("  --no-signature                  Disable signature for this send");
+        Console.WriteLine("  --raw                           Send images as documents (no compression)");
         Console.WriteLine();
         Console.WriteLine("Examples:");
         Console.WriteLine("  app.exe --register");
