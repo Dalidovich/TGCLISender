@@ -1,3 +1,5 @@
+**English** | [Русский](README.ru.md)
+
 # Telegram CLI Sender
 
 A console application for sending messages and files via Telegram using MTProto API. Built with .NET 9 and WTelegramClient.
